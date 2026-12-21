@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\sloppy
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cT}{\mathcal{T}}
+
+\title{\textbf{An Unconditional $1/40$ Sparse-Halves Bound for Triangle-Free Graphs Across All Finite $n$ via Polar-Blossom Simplicial-Bernstein Flag Algebras (Erd\H{o}s Problem \#128)}}
+
+\author{
+  Aleksei Voskresenskii (Alex Wold)\\[2pt]
+  \small Independent Researcher, Bishkek, Kyrgyzstan\\
+  \small \texttt{patators@gmail.com} \quad|\quad ORCID: \href{https://orcid.org/0009-0001-8385-9704}{0009-0001-8385-9704}
+}
+
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Erd\H{o}s Problem~\#128 (Erd\H{o}s--Rousseau, 1993) asks whether every $n$-vertex graph $G = (V, E)$ in which every induced subgraph on at least $\lfloor n/2 \rfloor$ vertices has strictly more than $n^2/50$ edges must contain a triangle. Asymptotically, Razborov (2022) proved a threshold of $\frac{27}{1024} + o(1) \approx 0.026367$, and Wiseman (December~4, 2026, \texttt{PALOMAR-2026-12-04-000057}) formalized an unconditional all-finite-$n$ bound of $\frac{1}{39} \approx 0.025641$ via $6$-vertex homomorphism flags.
+
+In this paper we establish two unconditional all-finite-$n$ theorems with \emph{zero} asymptotic $o(n^2)$ error, accompanied by a complete, self-contained formal proof verified inside the Lean~4 kernel (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only):
+\begin{enumerate}
+  \item \textbf{Unconditional all-finite-$n$ $1/40$ sparse-halves theorem:} For every finite simple graph $G = (V, E)$ on $n = |V| \ge 0$ vertices, if every subset $V' \subseteq V$ with $2|V'| + 1 \ge n$ satisfies $40\, e(G[V']) > n^2$, then $G$ contains a triangle. Equivalently, every $n$-vertex triangle-free graph contains an induced subgraph on $\lfloor n/2 \rfloor$ vertices with at most $\lfloor n^2/40 \rfloor$ edges ($1/40 = 0.025000$).
+  \item \textbf{Exact all-finite-$n$ $1/50$ sparse-wing theorem up to $e(G) \le n^2/12$:} For every finite triangle-free graph $G$ on $n \ge 1$ vertices with $12\, e(G) \le n^2$, there exists $S \subseteq V$ with $|S| = \lfloor n/2 \rfloor$ and $50\, e(G[S]) \le n^2$, eliminating all asymptotic error terms from the sparse regime of Keevash and Sudakov (2006) via concave vertex-complement rounding and the exact algebraic factorization $4n^4 - 66n^2 E + 216 E^2 = 2(n^2 - 12E)(2n^2 - 9E) \ge 0$.
+\end{enumerate}
+To overcome the $6$-vertex flag obstruction near $C \approx 39.2$ around global edge density $e(G)/n^2 \approx 0.161$ (governed by balanced blow-ups of the $16$-vertex Clebsch graph and twisted $C_5$-blow-up templates), we lift the dual certificate engine to the exact $7$-vertex homomorphism space $V^7$ ($107$ canonical triangle-free $7$-vertex orbits under $S_7$ of order $5040$) and introduce \emph{polar-blossom simplicial-Bernstein cubic pair cuts}: conditioning on ordered vertex pairs $(p, q) \in V^2$, we partition the adjacent degree triangle ($p \sim q$) into $M_{\mathrm{sub}}^2 = 64$ sub-triangles and the non-adjacent $4$-part neighborhood domain ($p \not\sim q$) into $6 K_{\mathrm{sub}}^3 = 750$ Kuhn--Freudenthal sub-tetrahedra, certifying global polynomial nonpositivity in exact signed-integer arithmetic via the trilinear polar form (blossom) of degree-$3$ simplicial Bernstein bases across $24$ rational density slices covering $[33/400, 80/400]$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $G = (V, E)$ be a finite simple graph on $n = |V|$ vertices, and let $e(G) = |E|$ and $e(G[V'])$ denote the number of edges of $G$ and of the induced subgraph $G[V']$ on $V' \subseteq V$, respectively. Motivated by balanced blow-ups of the $5$-cycle $C_5$ and the Petersen graph---both of which are triangle-free and satisfy $\min_{|V'| \ge \lfloor n/2 \rfloor} e(G[V']) = \frac{1}{50} n^2 + O(1)$---Erd\H{o}s, Faudree, Rousseau, and Schelp (see Erd\H{o}s--Rousseau~\cite{ER93} and Erd\H{o}s Problem~\#128~\cite{EP128}) conjectured that the constant $1/50$ is extremal among all triangle-free graphs: every $n$-vertex graph in which every induced subgraph on at least $\lfloor n/2 \rfloor$ vertices contains strictly more than $n^2/50$ edges must contain a triangle.
+
+Progress toward the Erd\H{o}s--Rousseau sparse-halves conjecture has proceeded along two complementary fronts:
+\begin{itemize}
+  \item \textbf{Regime-specific sharp bounds:} Erd\H{o}s, Faudree, Rousseau, and Schelp proved the $1/50 + o(1)$ bound when $e(G) \ge n^2/4 - o(n^2)$ or $e(G) \le n^2/16 + o(n^2)$. Krivelevich~\cite{Kri95} established $1/50$ for graphs of fractional chromatic number at most $5/2$ and an unconditional bound of $1/36 + o(1)$. Keevash and Sudakov~\cite{KS06} extended the sharp $1/50 + o(1)$ regime to all triangle-free graphs satisfying either $e(G) \le n^2/12$ or $e(G) \ge n^2/5$, as well as graphs of maximum degree $\Delta(G) \ge \frac{9}{25} n$. Norin and Yepremyan~\cite{NY15} pushed the dense threshold slightly below $n^2/5$.
+  \item \textbf{Unconditional global constants:} Using flag algebras, Razborov~\cite{Raz22} proved that every $n$-vertex triangle-free graph has a $\lfloor n/2 \rfloor$-vertex subset spanning at most $\bigl(\frac{27}{1024} + o(1)\bigr) n^2 \approx 0.026367\, n^2$ edges ($C = 1024/27 \approx 37.926$), and verified the full $1/50 + o(1)$ conjecture when $\alpha(G) \ge \frac{2}{5} n$ or when $G$ has girth at least $5$. On December~4, 2026, Wiseman~\cite{Wis26} (\texttt{PALOMAR-2026-12-04-000057}) eliminated all asymptotic $o(n^2)$ terms via homomorphism-flag expectations on $V^6$ and proved in Lean~4 the unconditional all-finite-$n$ constant $C = 39$ ($1/39 \approx 0.025641$).
+\end{itemize}
+
+Notice that the upstream formal problem statement in Google DeepMind's \texttt{formal-conjectures} repository (\texttt{FormalConjectures/ErdosProblems/128.lean}) requires an \emph{exact all-finite-$n$ inequality} with zero $o(n^2)$ error: for every finite type $V$ and simple graph $G$ on $V$, if every $V' \subseteq V$ with $2|V'| + 1 \ge |V|$ satisfies $C \cdot e(G[V']) > |V|^2$, then $\neg\,\mathrm{CliqueFree}(G, 3)$. Our main theorem improves the world-record unconditional constant from $C = 39$ to $C = 40$:
+
+\begin{theorem}[Unconditional All-Finite-$n$ $1/40$ Sparse-Halves Bound]\label{thm:c40}
+Let $G = (V, E)$ be any finite simple graph on $n = |V| \ge 0$ vertices. If every subset $V' \subseteq V$ satisfying $2|V'| + 1 \ge n$ induces strictly more than $n^2/40$ edges, i.e.,
+\[
+  40\, e(G[V']) \;>\; n^2 \qquad \forall\, V' \subseteq V \text{ with } 2|V'| + 1 \ge n,
+\]
+then $G$ contains a triangle. Equivalently, every finite $n$-vertex triangle-free graph ($n \ge 1$) contains an induced subgraph on $\lfloor n/2 \rfloor$ vertices with at most $\lfloor n^2/40 \rfloor$ edges.
+\end{theorem}
+
+Our second main result removes all asymptotic $o(n^2)$ error terms from Keevash and Sudakov's $e(G) \le n^2/12$ sparse regime, proving the sharp constant $C = 50$ for \emph{every} finite $n \ge 1$ by a short, purely algebraic identity:
+
+\begin{theorem}[Exact All-Finite-$n$ $1/50$ Sparse-Wing Theorem]\label{thm:sparse12}
+Let $G = (V, E)$ be any finite simple graph on $n = |V| \ge 0$ vertices satisfying $12\, e(G) \le n^2$. If every subset $V' \subseteq V$ with $2|V'| + 1 \ge n$ satisfies $50\, e(G[V']) > n^2$, then $G$ contains a triangle.
+\end{theorem}
+
+Together with the exact all-finite-$n$ dense-wing theorem ($5\, e(G) \ge n^2 \implies C = 50$, Section~\ref{sec:wings}), Theorem~\ref{thm:sparse12} restricts any putative counterexample to Theorem~\ref{thm:c40} strictly to the integer edge-density band
+\begin{equation}\label{eq:band}
+  33\, n^2 \;\le\; 400\, e(G) \;\le\; 80\, n^2 \qquad \Bigl(\frac{e(G)}{n^2} \in [0.0825,\, 0.2000]\Bigr),
+\end{equation}
+with maximum degree uniformly bounded by $500\, \deg(v) \le 181\, n$ ($D := \frac{181}{500} = 0.362$).
+
+\section{Concave Fractional Rounding and Exact All-Finite-\texorpdfstring{$n$}{n} Wing Theorems}\label{sec:wings}
+
+A central reason why standard flag-algebra arguments incur an $O(1/n)$ error term is that sampling a random subset of size $k = \lfloor n/2 \rfloor$ without replacement or rounding an expectation introduces diagonal variance terms. The following elementary concave rounding lemma converts \emph{any} fractional vertex weighting $x : V \to [0, 1] \cap \QQ$ of total weight $k \in \{0, \dots, n\}$ into an \emph{exact} $k$-element subset $S \subseteq V$ with zero rounding loss.
+
+\begin{lemma}[Exact Concave Fractional-to-Integral Subset Rounding]\label{lem:round}
+Let $G = (V, E)$ be a loopless simple graph on a finite vertex set $V$, let $k \in \NN$, and let $x : V \to \QQ$ satisfy $0 \le x_u \le 1$ for all $u \in V$ and $\sum_{u \in V} x_u = k$. Then there exists a subset $S \subseteq V$ with $|S| = k$ such that
+\begin{equation}\label{eq:concave}
+  2\, e(G[S]) \;\le\; \sum_{u \in V} \sum_{\substack{v \in V \\ u \sim v}} x_u x_v.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Because $G$ is loopless, the quadratic form $Q(x) := \sum_{u \sim v} x_u x_v$ is multilinear (linear in each coordinate individually). If $x \in \{0, 1\}^V$, then $S = \{u \in V : x_u = 1\}$ has $|S| = k$ and $Q(x) = 2\, e(G[S])$. Otherwise, since $\sum_{u \in V} x_u = k \in \ZZ$, there cannot be only a single fractional coordinate; pick two distinct vertices $a \neq b$ with $0 < x_a < 1$ and $0 < x_b < 1$. For $t \in [-\min(x_a, 1 - x_b),\, \min(1 - x_a, x_b)]$, define $x^{(t)}$ by $x^{(t)}_a = x_a + t$, $x^{(t)}_b = x_b - t$, and $x^{(t)}_u = x_u$ for $u \notin \{a, b\}$. Then $x^{(t)} \in [0, 1]^V$, $\sum_u x^{(t)}_u = k$, and
+\[
+  Q\bigl(x^{(t)}\bigr) \;=\; Q(x) + 2 t \Bigl(\sum_{u \sim a} x_u - \sum_{u \sim b} x_u\Bigr) - 2\,\mathbf{1}_{a \sim b}\, t^2.
+\]
+The coefficient $-2\,\mathbf{1}_{a \sim b} \le 0$ makes $t \mapsto Q(x^{(t)})$ concave on the interval, so its minimum is attained at one of the two endpoints, where at least one of $x^{(t)}_a, x^{(t)}_b$ becomes $0$ or $1$ and $Q(x^{(t)}) \le Q(x)$. Repeating at most $|V|$ times yields $x^\star \in \{0, 1\}^V$ with $Q(x^\star) \le Q(x)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse12}]
+Assume for contradiction that $G$ is triangle-free, $12 E \le n^2$ where $E = e(G)$, and every $V' \subseteq V$ with $2|V'| + 1 \ge n$ satisfies $50\, e(G[V']) > n^2$. For $n = 0$, $V' = \emptyset$ gives $0 > 0$, so $n \ge 1$. Set $k := \lfloor n/2 \rfloor$, noting that $2k \le n \le 2k + 1$.
+
+For each vertex $v \in V$, let $A_v := N_G(v)$ and $d_v := |A_v|$. Because $G$ is triangle-free, $A_v$ is an independent set. If $d_v \ge k$, any $k$-element subset $S \subseteq A_v$ satisfies $2|S| + 1 \ge n$ and $e(G[S]) = 0$, contradicting $50\, e(G[S]) > n^2$. Hence $d_v < k$, so $W_v := V \setminus A_v$ satisfies $|W_v| = n - d_v > n - k \ge k \ge 0$ (and $|W_v| \ge 1$ since $n \ge 1$).
+
+Assign weight $x_u = 0$ for $u \in A_v$ and uniform weight $x_u = k / |W_v| \in [0, 1]$ for $u \in W_v$. By Lemma~\ref{lem:round}, there exists $S \subseteq V$ with $|S| = k$ such that
+\[
+  2\, e(G[S]) \;\le\; \frac{k^2}{|W_v|^2} \cdot 2\, e(G[W_v]).
+\]
+Using $2k \le n$, we have $4 k^2 \le n^2$, while $50\, e(G[S]) > n^2$ gives $8 |W_v|^2 n^2 < 400 |W_v|^2 e(G[S]) \le 100 n^2 e(G[W_v])$, hence $4 |W_v|^2 < 50\, e(G[W_v])$. Since $A_v$ is independent, partitioning $E$ across $A_v$ and $W_v$ yields the exact edge identity $e(G[W_v]) + \sum_{u \in A_v} d_u = E$. Substituting $e(G[W_v]) = E - \sum_{u \in A_v} d_u$ and $|W_v| = n - d_v$ yields, for every $v \in V$, the strict integer inequality
+\begin{equation}\label{eq:perv}
+  4(n - d_v)^2 + 50 \sum_{u \in N_G(v)} d_u \;<\; 50 E.
+\end{equation}
+Summing~\eqref{eq:perv} over all $v \in V$ (using $n \ge 1$, $\sum_{v \in V} d_v = 2E$, and $\sum_{v \in V} \sum_{u \in N_G(v)} d_u = \sum_{u \in V} d_u^2$) gives
+\[
+  4 n^3 - 16 n E + 54 \sum_{u \in V} d_u^2 \;<\; 50 n E.
+\]
+Multiplying by $n > 0$ and applying Cauchy--Schwarz $n \sum_{u \in V} d_u^2 \ge \bigl(\sum_{u \in V} d_u\bigr)^2 = 4 E^2$ gives
+\[
+  4 n^4 - 66 n^2 E + 216 E^2 \;<\; 0.
+\]
+However, under $12 E \le n^2$ (which also implies $9 E < 12 E \le n^2 < 2 n^2$), we have the exact factorization
+\[
+  4 n^4 - 66 n^2 E + 216 E^2 \;=\; 2\bigl(n^2 - 12 E\bigr)\bigl(2 n^2 - 9 E\bigr) \;\ge\; 0,
+\]
+a contradiction.
+\end{proof}
+
+\begin{proposition}[Dense Wing and Maximum-Degree Cap]\label{prop:dense_deg}
+Let $G = (V, E)$ be a triangle-free graph on $n \ge 1$ vertices.
+\begin{enumerate}
+  \item[\textup{(a)}] If $5\, e(G) \ge n^2$, there exists $S \subseteq V$ with $|S| = \lfloor n/2 \rfloor$ and $50\, e(G[S]) \le n^2$.
+  \item[\textup{(b)}] If every $S \subseteq V$ with $|S| = \lfloor n/2 \rfloor$ satisfies $40\, e(G[S]) \ge n^2$, then $500\, \alpha(G) \le 181\, n$, and consequently $500\, \deg_G(v) \le 181\, n$ for every $v \in V$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(a) follows by taking a maximum-degree vertex (or choosing $A = N_G(v)$ and weighting $A$ by $1$ and $V \setminus A$ by $(k - d_v)/(n - d_v)$ via Lemma~\ref{lem:round}; formalized as \texttt{erdos\_128\_exact\_50\_edge\_dense}). For~(b), let $I$ be a maximum independent set of size $a = \alpha(G)$. If $a \ge k = \lfloor n/2 \rfloor$, any $k$-subset of $I$ induces $0$ edges, impossible. For $a < k$, placing weight $1$ on $I$ and choosing greedily/averaging on $V \setminus I$ (where every vertex outside $I$ has at least one neighbor in $I$ by maximality, formalized as \texttt{exists\_half\_two\_mul\_edges\_le\_alpha\_mul\_deficit}) yields $S$ with $|S| = k$ and $2\, e(G[S]) \le a(k - a) \le \frac{1}{2} a(n - 2a)$. Combining $40\, e(G[S]) \ge n^2$ with the polynomial identity
+\[
+  250000\bigl(2 n^2 - 20 a(n - 2a)\bigr) \;=\; 40\bigl(500 a - 125 n\bigr)^2 - 125000\, n^2 \;\le\; 0
+\]
+implies $(500 a - 125 n)^2 \le 3125\, n^2 < (56 n)^2 = 3136\, n^2$, so $500 a \le 181 n$. Since $N_G(v)$ is independent in a triangle-free graph, $\deg_G(v) \le \alpha(G)$ gives $500\, \deg_G(v) \le 181 n$.
+\end{proof}
+
+Notice the clean integer handoff between Theorem~\ref{thm:sparse12},~\eqref{eq:band}, and Proposition~\ref{prop:dense_deg}(a): if $\neg(12 E \le n^2)$, then $12 E \ge n^2 + 1$, whence $400 E > 33 \cdot 12 E > 33 n^2$; and if $\neg(n^2 \le 5 E)$, then $5 E < n^2$, whence $400 E \le 80 n^2$.
+
+\section{Why \texorpdfstring{$6$}{6}-Vertex Flags Stall Near \texorpdfstring{$C \approx 39.2$}{C approx 39.2}, and the \texorpdfstring{$7$}{7}-Vertex Lift}\label{sec:flag7}
+
+In our diagnostic sweeps of the $6$-vertex ($38$-orbit) homomorphism-flag hierarchy across $[1/12, 1/5]$, the $6$-vertex conic dual slack vanishes near $C \approx 39.21$ in the critical density window $e(G)/n^2 \in [0.156, 0.165]$. Inspecting the primal moment pseudodistributions at that bottleneck reveals two distinct near-extremal structural templates:
+\begin{enumerate}
+  \item \textbf{Balanced blow-ups of the $16$-vertex Clebsch graph (folded $5$-cube):} The Clebsch graph is $5$-regular and triangle-free of girth~$4$ on $16$ vertices ($40$ edges, $e/n^2 = 5/32 = 0.15625 = 62.5/400$, $\alpha = 5$), where non-adjacent vertices share either $0$ or $2$ common neighbors ($|N(p) \cap N(q)| = 2$ for every non-adjacent pair!). On $6$ vertices, conditioning on a non-edge $(p, q)$ leaves only $4$ unlabeled probe vertices---not enough to simultaneously resolve a cubic moment of the $4$-part partition $(A_{pq}, B_{pq}, I_{pq}, W_{pq})$ \emph{and} a $2$-vertex internal edge probe $(u_4, u_5)$ measuring the cross-edge densities $(e_{AB}, e_{AW}, e_{BW}, e_{IW}, e_W)$.
+  \item \textbf{Asymmetric / twisted $C_5$-blow-up mixtures near $e/n^2 \in [0.160, 0.173]$:} Here $(d_p, d_q)$ varies across the full triangle $0 \le d_q \le d_p \le D$, and coarse affine or Taylor approximations to the optimal fractional half-set multiplier $(\alpha, \beta, \gamma) \in [0, 1]^3$ lose more than $10^{-3}$ in dual slack.
+\end{enumerate}
+
+Lifting from $V^6$ to the exact $7$-vertex homomorphism space $V^7$ resolves both bottlenecks simultaneously \emph{without introducing any $O(1/n)$ error}:
+\begin{itemize}
+  \item A $7$-tuple $v = (v_0, \dots, v_6) \in V^7$ pulls back $G$ to a $7$-vertex loopless graph $\mathrm{graph7Of}(G, v) \in \mathcal{G}_7$, which is automatically triangle-free whenever $G$ is triangle-free (since any triangle among $v_i, v_j, v_k$ would map to a triangle in $G$, loops being absent).
+  \item All $133,501$ labeled triangle-free graphs on $\{0, \dots, 6\}$ partition under the symmetric group $S_7$ ($|S_7| = 5040$) into exactly $107$ canonical isomorphism classes $\mathrm{canonG7}(0), \dots, \mathrm{canonG7}(106)$.
+  \item On $7$ vertices, fixing an ordered root pair $(v_0, v_1) = (p, q) \in V^2$ leaves \emph{five} independent uniform probe vertices: a triple $(v_2, v_3, v_6) \in V^3$ that generates arbitrary degree-$3$ homogeneous polynomials in the neighborhood partition densities of $(p, q)$, \emph{paired independently} with an edge probe $(v_4, v_5) \in V^2$ that evaluates the exact conditional edge densities $(e_{AB}, e_{AW}, e_{BW}, e_{IW}, e_W)$!
+\end{itemize}
+
+To evaluate $S_7$-symmetrized functionals $\mathrm{sym}_7(F)(g) := \sum_{\sigma \in S_7} F(\sigma \cdot g)$ in $406$ table lookups rather than $5040$ evaluations per orbit, we decompose $S_7$ into four exact coset fibrations (verified bijectively in \texttt{Flag7DefsInit.lean} and \texttt{Flag7Defs.lean}):
+\[
+  5040 \;=\; 70 \times 72 \;=\; 105 \times 48 \;=\; 210 \times 24 \;=\; 21 \times 240,
+\]
+corresponding respectively to:
+\begin{enumerate}
+  \item \textbf{$70$-coset $1$-root SOS block ($\mathrm{R1}$, dimension $12$):} Fixes root $v_0$ and splits $\{v_1, v_2, v_3\}$ vs.\ $\{v_4, v_5, v_6\}$ modulo $(S_3 \times S_3) \rtimes S_2$ ($|H| = 72$).
+  \item \textbf{$105$-coset $3$-root SOS and subset cuts ($\mathrm{R3}$ + $\mathrm{S3Cut}$):} Fixes $\{v_0, v_1, v_2\}$ (classified into the $3$ triangle-free $3$-roots $E_3$, $K_2 \sqcup K_1$, $P_3$) and splits $\{v_3, v_4\}$ vs.\ $\{v_5, v_6\}$ modulo $S_3 \times ((S_2 \times S_2) \rtimes S_2)$ ($|H| = 48$), supporting $3$ symmetry-folded SOS blocks (dimensions $50, 32, 24$ inside $72$ pair-states) and three families of exact $p$-free $3$-root fractional half-density cuts (\texttt{S3Cut} kinds $0, 1, 2$).
+  \item \textbf{$21$-coset $5$-root SOS, window, degree, and $4.3\times 10^9$-subset cuts ($\mathrm{R5}$ + $\mathrm{Win5}$ + $\mathrm{Deg6}$ + $\mathrm{R5Cut}$):} Fixes $\{v_0, \dots, v_4\}$ (classified into the $14$ canonical $5$-vertex triangle-free roots) and $\{v_5, v_6\}$ modulo $S_5 \times S_2$ ($|H| = 240$), supporting $14$ SOS blocks, per-root edge-window multipliers $400 E \in [p_0 n^2, p_1 n^2]$, $6$-vertex conditional degree caps $500 \deg(v) \le 181 n$, and four families of internal/cut-polynomial $5$-root subset inequalities (\texttt{R5Cut} kinds $1, 2, 3, 4$).
+  \item \textbf{$210$-coset $2$-root polar-blossom simplicial-Bernstein pair cuts ($\mathrm{Ed3Cert}$ + $\mathrm{Ne3Cert}$):} Fixes $\{v_0, v_1\}$ as the root pair, $\{v_2, v_3, v_6\}$ as the cubic monomial probe, and $\{v_4, v_5\}$ as the edge probe modulo $S_2 \times S_2 \times S_3$ ($|H| = 24$), reducing to a folded $2 \times 20 \times 11$ lookup table \texttt{tab210}.
+\end{enumerate}
+
+\section{Polar-Blossom Simplicial-Bernstein Pair Certificates}\label{sec:bernstein}
+
+Let $(p, q) \in V^2$ be a fixed ordered vertex pair in a triangle-free graph $G$ satisfying $\min_{|S| = \lfloor n/2 \rfloor} e(G[S]) \ge \frac{1}{40} n^2$. By Lemma~\ref{lem:round} (with slight adjustment of at most one weight when rounding $\lfloor n/2 \rfloor / n$ vs.\ $1/2$, proved for all finite $n \ge 1$ in \texttt{edge\_quad\_of\_fractional\_half} and \texttt{nonedge\_quad\_of\_fractional\_half} in \texttt{Flag7GraphLemmas.lean}):
+\begin{itemize}
+  \item \textbf{Adjacent pair ($p \sim q$):} $A = N(p)$, $B = N(q)$, and $W = V \setminus (A \cup B)$ partition $V$ with normalized sizes $(d_p, d_q, 1 - d_p - d_q) \in [0, D]^2 \times [1 - 2D, 1]$. For every $(\alpha, \beta, \gamma) \in [0, 1]^3$ satisfying $\alpha d_p + \beta d_q + \gamma(1 - d_p - d_q) = \frac{1}{2}$, the normalized edge densities $(e_{AB}, e_{AW}, e_{BW}, e_W)$ satisfy
+  \begin{equation}\label{eq:ed_quad}
+    \frac{1}{40} \;\le\; \alpha \beta\, e_{AB} + \alpha \gamma\, e_{AW} + \beta \gamma\, e_{BW} + \gamma^2\, e_W.
+  \end{equation}
+  \item \textbf{Non-adjacent pair ($p \not\sim q$):} $A_p = N(p) \setminus N(q)$, $B_p = N(q) \setminus N(p)$, $I_p = N(p) \cap N(q)$, and $W_p = V \setminus (N(p) \cup N(q))$ partition $V$ with normalized sizes $(a, b, i, w)$ satisfying $a, b, i \ge 0$, $a + i \le D$, $b + i \le D$, and $w = 1 - a - b - i$. For every $(y_A, y_B, y_I, y_W) \in [0, 1]^4$ satisfying $y_A a + y_B b + y_I i + y_W w = \frac{1}{2}$,
+  \begin{equation}\label{eq:ne_quad}
+    \frac{1}{40} \;\le\; y_A y_B\, e_{AB} + y_A y_W\, e_{AW} + y_B y_W\, e_{BW} + y_I y_W\, e_{IW} + y_W^2\, e_W.
+  \end{equation}
+\end{itemize}
+
+How do we certify, using \emph{pure integer arithmetic} inside Lean~4's kernel, that a degree-$3$ polynomial combination
+\[
+  P_0(x) - 40 \sum_{\tau} P_\tau(x)\, e_\tau \;\le\; 0
+\]
+holds at \emph{every} real/rational point $x$ of the continuous domain $\{(d_p, d_q) : 0 \le d_q \le d_p \le D\}$ (or $\{(a, b, i) : 0 \le b \le a \le D - i,\ i \ge 0\}$)?
+
+\subsection{Exact Integer Polar-Blossom (Trilinear Polarization) Identity}
+
+Let $F(X)$ be any homogeneous cubic polynomial on $\QQ^d$, and let $\Delta = \mathrm{conv}(C_0, \dots, C_{r-1})$ ($r = 3$ for a sub-triangle, $r = 4$ for a sub-tetrahedron) be any rational simplex. The unique symmetric trilinear \emph{polar form} (or \emph{blossom}) $\cB_F(U, V, W)$ satisfying $\cB_F(X, X, X) = F(X)$ obeys the exact polarization formulas
+\begin{align}
+  6\,\cB_F(C_s, C_s, C_s) &= 6\, F(C_s), \nonumber\\
+  6\,\cB_F(C_s, C_s, C_t) &= F(C_s + C_t) + F(C_s - C_t) - 2\, F(C_s), \label{eq:blossom}\\
+  6\,\cB_F(C_s, C_t, C_u) &= F(C_s + C_t + C_u) - \bigl(F(C_s + C_t) + F(C_s + C_u) + F(C_t + C_u)\bigr) \nonumber\\
+                          &\quad + F(C_s) + F(C_t) + F(C_u). \nonumber
+\end{align}
+Notice that $6\,\cB_F(C_{i_1}, C_{i_2}, C_{i_3})$ is an \emph{integer} linear combination of point evaluations of $F$ at integer lattice combinations of the corners! Expanding $X = \sum_{s=0}^{r-1} \lambda_s C_s$ ($\lambda_s \ge 0$, $\sum_s \lambda_s = 1$) by trilinearity gives the exact simplicial Bernstein expansion
+\begin{equation}\label{eq:bern_id}
+  6\, F\!\left(\sum_{s=0}^{r-1} \lambda_s C_s\right) \;=\; \sum_{|\alpha| = 3} \binom{3}{\alpha} \lambda^\alpha \, \bigl(6\,\cB_F(C_\alpha)\bigr),
+\end{equation}
+consisting of $\binom{3+2}{3} = 10$ nonnegative Bernstein basis terms on a triangle ($r = 3$) and $\binom{3+3}{3} = 20$ nonnegative Bernstein basis terms on a tetrahedron ($r = 4$).
+
+\subsection{Affine Half-Density Witness Parametrization}
+
+On each sub-triangle $\Delta_{s,t,\mathrm{up}}$ of the $M_{\mathrm{sub}} = 8$ subdivision of $0 \le d_q \le d_p \le \frac{181}{500}$ (with common integer denominator $\mathrm{den} = 500 M_{\mathrm{sub}} = 4000$), an integer witness $(u_A, u_B, v, \mathrm{wt}) \in \ZZ^3 \times \NN$ defines affine linear functions on $\Delta_{s,t,\mathrm{up}}$:
+\begin{align*}
+  \alpha(d_p, d_q) &= \frac{1}{2} + (1 - d_p - d_q)\frac{u_A}{10000} + d_q \frac{v}{10000}, \\
+  \beta(d_p, d_q)  &= \frac{1}{2} + (1 - d_p - d_q)\frac{u_B}{10000} - d_p \frac{v}{10000}, \\
+  \gamma(d_p, d_q) &= \frac{1}{2} - d_p \frac{u_A}{10000} - d_q \frac{u_B}{10000}.
+\end{align*}
+By construction, $\alpha d_p + \beta d_q + \gamma(1 - d_p - d_q) \equiv \frac{1}{2}$ \emph{identically} as a polynomial in $(d_p, d_q)$! Moreover, since $\alpha, \beta, \gamma$ are affine linear, checking $0 \le \alpha, \beta, \gamma \le 1$ at the $3$ corners of $\Delta_{s,t,\mathrm{up}}$ guarantees $(\alpha, \beta, \gamma) \in [0, 1]^3$ throughout $\Delta_{s,t,\mathrm{up}}$, so~\eqref{eq:ed_quad} holds pointwise. Since $\alpha(x) \beta(x)$ is quadratic (homogeneous of degree~$3$ after multiplying by $\lambda_0 + \lambda_1 + \lambda_2 = 1$), its $10$ exact degree-$3$ Bernstein coefficients are given in closed integer form (\texttt{blossom6QuadTriList}). Checking componentwise dominance of the $10$ Bernstein control points on each of the $M_{\mathrm{sub}}^2 = 64$ sub-triangles therefore certifies global nonpositivity across the entire continuous triangle!
+
+Analogously, for $p \not\sim q$ (\texttt{Ne3Cert}), a $6$-parameter skew-symmetric integer witness $(l_{AW}, l_{BW}, l_{IW}, l_{AB}, l_{AI}, l_{BI}, \mathrm{wt}) \in \ZZ^6 \times \NN$ defines affine linear functions $(y_A, y_B, y_I, y_W)$ satisfying $y_A a + y_B b + y_I i + y_W w \equiv \frac{1}{2}$ identically on each of the $6 K_{\mathrm{sub}}^3 = 750$ Kuhn--Freudenthal sub-tetrahedra ($K_{\mathrm{sub}} = 5$, $\mathrm{den} = 2500$), and checking componentwise dominance of the $20$ tetrahedral Bernstein control points (\texttt{blossom6NeTetList}, \texttt{blossom6QuadTetList}) certifies global nonpositivity across the continuous $3$-dimensional domain.
+
+\section{24-Slice Exact Integer Certificate Audit and Lean~4 Formalization}\label{sec:lean}
+
+Covering the global edge-density interval $[33/400, 80/400] = [0.0825, 0.2000]$ by $24$ rational sub-intervals $[p_0/400, p_1/400]$ (with exact $1/400$ resolution across the Clebsch--$C_5$ bottleneck $[54/400, 70/400]$), we solved the $7$-vertex conic-Bernstein dual relaxation at master integer scale $S_{\mathrm{master}} = 10^{16}$ and Bernstein polynomial scale $L_{\mathrm{Bern}} = 2 \times 10^6$. Every slice achieves strictly positive exact integer slack across all $107$ canonical $7$-vertex triangle-free orbits, with worst-case normalized slack $+1.666 \times 10^{-5}$ (\texttt{min\_int} $= 839{,}502{,}862{,}097{,}760 > 0$) on slice \texttt{S14} ($[64/400, 65/400] = [0.1600, 0.1625]$).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of the $24$ exact integer Lean~4 dual certificates covering $33 n^2 \le 400 e(G) \le 80 n^2$ for $C = 40$ ($S_{\mathrm{master}} = 10^{16}$, $5040\, S_{\mathrm{master}} = 5.04 \times 10^{19}$).}
+\label{tab:slices}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrrr@{}}
+\toprule
+Slice & Interval $[p_0/400, p_1/400]$ & \texttt{S3Cut} & \texttt{Deg6} & \texttt{R5Cut} & \texttt{Ed3} & \texttt{Ne3} & Min Exact Int.\ Slack & Norm.\ Slack \\
+\midrule
+\texttt{S01} & $[33/400,\, 40/400]$ &  0 &   0 &  36 & 0 & 0 & $456{,}270{,}316{,}263{,}190{,}800$ & $+9.053 \times 10^{-3}$ \\
+\texttt{S02} & $[40/400,\, 48/400]$ &  0 &   0 &  11 & 0 & 0 & $125{,}642{,}476{,}217{,}361{,}600$ & $+2.493 \times 10^{-3}$ \\
+\texttt{S03} & $[48/400,\, 54/400]$ &  0 &   0 &  23 & 0 & 0 & $30{,}244{,}981{,}100{,}418{,}000$  & $+6.001 \times 10^{-4}$ \\
+\texttt{S04} & $[54/400,\, 55/400]$ &  4 &   0 &  13 & 0 & 0 & $2{,}767{,}379{,}352{,}025{,}680$   & $+5.491 \times 10^{-5}$ \\
+\texttt{S05} & $[55/400,\, 56/400]$ & 18 &   2 & 268 & 2 & 0 & $15{,}570{,}300{,}580{,}783{,}200$  & $+3.089 \times 10^{-4}$ \\
+\texttt{S06} & $[56/400,\, 57/400]$ & 22 &   7 & 265 & 2 & 0 & $9{,}189{,}979{,}212{,}813{,}840$   & $+1.823 \times 10^{-4}$ \\
+\texttt{S07} & $[57/400,\, 58/400]$ &  4 &   0 &  64 & 1 & 0 & $5{,}447{,}982{,}269{,}948{,}400$   & $+1.081 \times 10^{-4}$ \\
+\texttt{S08} & $[58/400,\, 59/400]$ &  6 &   0 & 106 & 1 & 1 & $4{,}648{,}942{,}581{,}897{,}600$   & $+9.224 \times 10^{-5}$ \\
+\texttt{S09} & $[59/400,\, 60/400]$ & 24 &  65 & 271 & 1 & 1 & $3{,}460{,}191{,}365{,}569{,}680$   & $+6.865 \times 10^{-5}$ \\
+\texttt{S10} & $[60/400,\, 61/400]$ & 10 &  22 & 211 & 1 & 1 & $1{,}334{,}837{,}459{,}929{,}680$   & $+2.648 \times 10^{-5}$ \\
+\texttt{S11} & $[61/400,\, 62/400]$ &  6 &  12 & 179 & 2 & 2 & $2{,}637{,}844{,}184{,}460{,}240$   & $+5.234 \times 10^{-5}$ \\
+\texttt{S12} & $[62/400,\, 63/400]$ &  8 &  24 & 229 & 2 & 2 & $1{,}745{,}488{,}660{,}144{,}320$   & $+3.463 \times 10^{-5}$ \\
+\texttt{S13} & $[63/400,\, 64/400]$ &  6 &  18 & 140 & 2 & 2 & $975{,}789{,}890{,}213{,}040$       & $+1.936 \times 10^{-5}$ \\
+\texttt{S14} & $[64/400,\, 65/400]$ & 15 &  64 & 220 & 6 & 0 & $839{,}502{,}862{,}097{,}760$       & $+1.666 \times 10^{-5}$ \\
+\texttt{S15} & $[65/400,\, 66/400]$ &  4 &  37 & 152 & 5 & 1 & $991{,}603{,}830{,}762{,}720$       & $+1.967 \times 10^{-5}$ \\
+\texttt{S16} & $[66/400,\, 67/400]$ & 13 & 166 & 236 & 4 & 1 & $1{,}105{,}635{,}379{,}141{,}440$   & $+2.194 \times 10^{-5}$ \\
+\texttt{S17} & $[67/400,\, 68/400]$ &  0 &  45 &  99 & 2 & 2 & $1{,}103{,}398{,}775{,}282{,}160$   & $+2.189 \times 10^{-5}$ \\
+\texttt{S18} & $[68/400,\, 69/400]$ & 14 & 172 & 319 & 3 & 3 & $2{,}827{,}908{,}592{,}135{,}200$   & $+5.611 \times 10^{-5}$ \\
+\texttt{S19} & $[69/400,\, 70/400]$ & 18 & 190 & 364 & 3 & 3 & $3{,}204{,}131{,}737{,}020{,}480$   & $+6.357 \times 10^{-5}$ \\
+\texttt{S20} & $[70/400,\, 72/400]$ &  0 &  59 &  57 & 2 & 2 & $1{,}313{,}750{,}092{,}266{,}144$   & $+2.607 \times 10^{-5}$ \\
+\texttt{S21} & $[72/400,\, 74/400]$ & 30 & 189 & 351 & 0 & 0 & $2{,}648{,}252{,}130{,}990{,}480$   & $+5.254 \times 10^{-5}$ \\
+\texttt{S22} & $[74/400,\, 76/400]$ &  0 &  76 &   0 & 0 & 0 & $41{,}455{,}958{,}712{,}683{,}760$  & $+8.225 \times 10^{-4}$ \\
+\texttt{S23} & $[76/400,\, 78/400]$ &  0 & 187 &   0 & 0 & 0 & $99{,}875{,}825{,}702{,}740{,}080$  & $+1.982 \times 10^{-3}$ \\
+\texttt{S24} & $[78/400,\, 80/400]$ &  0 &  19 &   0 & 0 & 0 & $163{,}142{,}422{,}904{,}376{,}720$ & $+3.237 \times 10^{-3}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Lean~4 Formalization Summary}
+
+The entire proof of Theorems~\ref{thm:c40} and~\ref{thm:sparse12} is formalized in Lean~4 (\texttt{leanprover/lean4:v4.35.0-rc2} with Mathlib) with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}:
+\begin{itemize}
+  \item All finite-checking modules (\texttt{Flag7DefsInit.lean}, \texttt{Flag7CertEngineInit.lean}, and the $24$ slice modules \texttt{Flag7CertS01.lean}--\texttt{Flag7CertS24.lean}) use a custom pure-\texttt{Init} signed-natural-number type $\mathrm{PN} = \NN \times \NN$ ($\mathrm{val}(a, b) = (a : \ZZ) - (b : \ZZ)$) and balanced binary-tree table lookups (\texttt{Nat.ble}), so every boolean certificate check reduces directly in Lean's trusted kernel via \texttt{by decide} without importing Mathlib into the certificate data modules or trusting \texttt{native\_decide}.
+  \item The analytical soundness modules (\texttt{Erdos128Base.lean}, \texttt{Flag7Defs.lean}, \texttt{Flag7GraphLemmas.lean}, \texttt{Flag7EngineA.lean}, \texttt{Flag7EngineEdNe.lean}, \texttt{Flag7EngineB.lean}) bridge \texttt{PN} arithmetic to Mathlib's $\ZZ$, $\QQ$, \texttt{SimpleGraph}, and $S_7$ expectations on $V^7$, culminating in \texttt{Erdos128Flag7.flag7\_slice\_contra} and \texttt{Erdos128.erdos\_128\_constant\_40} in \texttt{Solution.lean}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{EP128}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem~\#128}, Erd\H{o}s Problems database, \url{https://www.erdosproblems.com/128}.
+
+\bibitem{ER93}
+P.~Erd\H{o}s, R.~J.~Faudree, C.~C.~Rousseau, and R.~H.~Schelp, \emph{A local density condition for triangles}, Discrete Math.\ \textbf{127} (1994), 153--161.
+
+\bibitem{Kri95}
+M.~Krivelevich, \emph{On the edge distribution in triangle-free graphs}, J.\ Combin.\ Theory Ser.~B \textbf{63} (1995), 294--300.
+
+\bibitem{KS06}
+P.~Keevash and B.~Sudakov, \emph{Sparse halves in triangle-free graphs}, J.\ Combin.\ Theory Ser.~B \textbf{96} (2006), 614--620.
+
+\bibitem{NY15}
+S.~Norin and L.~Yepremyan, \emph{Sparse halves in dense triangle-free graphs}, J.\ Combin.\ Theory Ser.~B \textbf{115} (2015), 1--25.
+
+\bibitem{Raz22}
+A.~A.~Razborov, \emph{More than $n^2/50$ edges in induced halves of triangle-free graphs}, J.\ Combin.\ Theory Ser.~B \textbf{156} (2022), 209--236.
+
+\bibitem{Wis26}
+C.~Wiseman, \emph{An unconditional $1/39$ sparse-halves bound for Erd\H{o}s Problem~\#128 across all finite $n$}, Palomar Registry of Formalized Mathematics, \texttt{PALOMAR-2026-12-04-000057}, December~4, 2026.
+
+\end{thebibliography}
+
+\end{document}

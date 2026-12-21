@@ -1,0 +1,104 @@
+version: "v0.4"
+project:
+  name: An unconditional 1/40 sparse-halves bound for triangle-free graphs across all finite n
+  description: >-
+    For every finite graph G on n vertices, if every induced subgraph on at least
+    floor(n/2) vertices (2 * |V'| + 1 >= n) contains strictly more than n^2 / 40 edges,
+    then G contains a triangle. Equivalently, every n-vertex triangle-free graph contains
+    an induced subgraph on floor(n/2) vertices with at most floor(n^2 / 40) edges,
+    holding unconditionally for every finite n >= 0 with zero asymptotic o(n^2) error.
+    This improves the formalized bound 1/39 of PALOMAR-2026-12-04-000057 and Razborov's
+    asymptotic 27/1024 bound, and includes an exact all-finite-n 1/50 sparse-wing theorem
+    for all graphs with 12 * e(G) <= n^2.
+  authors:
+    - Aleksei Voskresenskii
+  responsible_maintainers:
+    - Aleksei Voskresenskii
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C35, 05C69]
+sources:
+  - title: >-
+      An Unconditional 1/40 Sparse-Halves Bound for Triangle-Free Graphs Across All Finite n
+      via Polar-Blossom Simplicial-Bernstein Flag Algebras (Erdős Problem #128)
+    authors: [Aleksei Voskresenskii]
+    type: paper
+    id: https://doi.org/10.5281/zenodo.25498789
+    location: Theorem 1 and Theorem 2
+    relationship: formalizes
+    license: CC-BY-4.0
+    author_endorsement: participated
+    note: Formalizes Theorem 1 (unconditional all-n C = 40 bound) and Theorem 2 (exact all-n C = 50 bound for 12 * e(G) <= n^2).
+  - title: More than n^2/50 edges in induced halves of triangle-free graphs
+    authors: [Alexander A. Razborov]
+    type: paper
+    id: https://doi.org/10.1016/j.jctb.2022.05.005
+    relationship: background
+    note: Established the 27/1024 asymptotic sparse-halves bound via flag algebras.
+  - title: Triangle-free graphs with large minimum edge density on half the vertices
+    authors: [Peter Keevash, Benny Sudakov]
+    type: paper
+    id: https://doi.org/10.1016/j.jctb.2005.11.003
+    relationship: background
+    note: Proved the asymptotic 1/50 bound in the sparse (e <= n^2/12) and dense (e >= n^2/5) regimes.
+  - title: Small subgraphs in graphs without triangles
+    authors: [Paul Erdős, R. J. Faudree, C. C. Rousseau, R. H. Schelp]
+    type: paper
+    id: https://www.erdosproblems.com/128
+    relationship: background
+related_formalizations:
+  - id: https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000057
+    relationship: supersedes
+    note: >-
+      Improves the formalized unconditional all-n sparse-halves constant 39 (1/39 ≈ 0.025641)
+      of Chris Wiseman's PALOMAR-2026-12-04-000057 to 40 (1/40 = 0.025000) by proving an
+      exact all-finite-n 1/50 sparse-wing theorem up to 12 * e(G) <= n^2 and lifting the
+      certificate engine from 6-vertex flags to 7-vertex (107-orbit) homomorphism flags with
+      exact signed-natural-number polar-blossom simplicial-Bernstein cubic pair cuts across
+      24 edge-density slices covering [33/400, 80/400].
+  - id: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/128.lean
+    relationship: adapts
+    note: Matches the exact Mathlib SimpleGraph statement shape of FormalConjectures/ErdosProblems/128.lean.
+status:
+  scope: >-
+    Proves the unconditional all-finite-n 1/40 sparse-halves theorem (`erdos_128_constant_40`)
+    for arbitrary finite vertex types V and simple graphs G without asymptotic error terms,
+    as well as the exact all-finite-n 1/50 sparse-halves theorem for `12 * e(G) <= n^2`
+    (`erdos_128_exact_50_edge_le_twelfth`) and `5 * e(G) >= n^2` (`erdos_128_exact_50_edge_dense`).
+    The full Erdős-Rousseau constant 1/50 across intermediate densities (1/12, 1/5) remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: [Gemini 4 Carbon, GPT-6.3-Astra]
+      framework: Antigravity
+      tool_setup: >-
+        7-vertex homomorphism-flag SDP/LP relaxation with Clarabel + HiGHS, exact Python integer
+        polar-blossom simplicial-Bernstein certificate rationalization, and Lean 4 kernel verification
+        using pure `decide` (`0 native_decide`).
+  spend_usd: subscription-based
+  notes: Aleksei Voskresenskii directed the mathematical architecture, certificate verification, and Lean 4 formalization.
+fidelity:
+  divergences: none
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: >-
+    Every dual SOS block, subset cut, triangular/tetrahedral polar-blossom Bernstein inequality,
+    folded S_7 coset table, and 107-orbit integer slack is kernel-checked in Lean 4 via `decide`
+    with zero `sorry` and zero `native_decide`.
+alignment:
+  namespace: Erdos128
+  statements:
+    - source: Theorem 1, unconditional all-finite-n 1/40 sparse-halves bound (Erdős Problem #128)
+      lean: Erdos128.erdos_128_constant_40
+      module: Solution
+      status: proved
+      note: Unconditional 1/40 sparse-halves theorem for all finite simple graphs (improving 1/39).
+acknowledgements: >-
+  Inspired by Google DeepMind's Formal Conjectures statement of Erdős Problem #128,
+  Alexander Razborov's flag-algebra work (2022), Peter Keevash and Benny Sudakov (2006),
+  and Chris Wiseman's PALOMAR-2026-12-04-000057 formalization of the 1/39 bound.
