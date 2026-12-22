@@ -8,8 +8,11 @@ project:
     an induced subgraph on floor(n/2) vertices with at most floor(n^2 / 40) edges,
     holding unconditionally for every finite n >= 0 with zero asymptotic o(n^2) error.
     This improves the formalized bound 1/39 of PALOMAR-2026-12-04-000057 and Razborov's
-    asymptotic 27/1024 bound, and includes an exact all-finite-n 1/50 sparse-wing theorem
-    for all graphs with 12 * e(G) <= n^2.
+    asymptotic 27/1024 bound. In addition, the repository formalizes exact all-finite-n
+    1/50 sparse-halves theorems for triangle-free graphs satisfying 12 * e(G) <= n^2
+    and for triangle-free graphs satisfying 5 * e(G) >= n^2 (stated in contrapositive
+    form: if every induced subgraph on at least floor(n/2) vertices has strictly more
+    than n^2 / 50 edges, then G contains a triangle).
   authors:
     - Aleksei Voskresenskii
   responsible_maintainers:
@@ -29,7 +32,10 @@ sources:
     relationship: formalizes
     license: CC-BY-4.0
     author_endorsement: participated
-    note: Formalizes Theorem 1 (unconditional all-n C = 40 bound) and Theorem 2 (exact all-n C = 50 bound for 12 * e(G) <= n^2).
+    note: >-
+      Formalizes Theorem 1 (unconditional all-n 1/40 sparse-halves bound for triangle-free graphs)
+      and Theorem 2 (exact all-n 1/50 sparse-halves bound for triangle-free graphs satisfying
+      12 * e(G) <= n^2).
   - title: More than n^2/50 edges in induced halves of triangle-free graphs
     authors: [Alexander A. Razborov]
     type: paper
@@ -53,7 +59,8 @@ related_formalizations:
     note: >-
       Improves the formalized unconditional all-n sparse-halves constant 39 (1/39 ≈ 0.025641)
       of Chris Wiseman's PALOMAR-2026-12-04-000057 to 40 (1/40 = 0.025000) by proving an
-      exact all-finite-n 1/50 sparse-wing theorem up to 12 * e(G) <= n^2 and lifting the
+      exact all-finite-n 1/50 sparse-halves theorem for triangle-free graphs satisfying
+      12 * e(G) <= n^2 and lifting the
       certificate engine from 6-vertex flags to 7-vertex (107-orbit) homomorphism flags with
       exact signed-natural-number polar-blossom simplicial-Bernstein cubic pair cuts across
       24 edge-density slices covering [33/400, 80/400].
@@ -64,9 +71,12 @@ status:
   scope: >-
     Proves the unconditional all-finite-n 1/40 sparse-halves theorem (`erdos_128_constant_40`)
     for arbitrary finite vertex types V and simple graphs G without asymptotic error terms,
-    as well as the exact all-finite-n 1/50 sparse-halves theorem for `12 * e(G) <= n^2`
-    (`erdos_128_exact_50_edge_le_twelfth`) and `5 * e(G) >= n^2` (`erdos_128_exact_50_edge_dense`).
-    The full Erdős-Rousseau constant 1/50 across intermediate densities (1/12, 1/5) remains open.
+    as well as exact all-finite-n 1/50 sparse-halves theorems for triangle-free graphs
+    satisfying `12 * e(G) <= n^2` (`erdos_128_exact_50_edge_le_twelfth`, stated in
+    contrapositive `¬ G.CliqueFree 3` form) and for triangle-free graphs satisfying
+    `5 * e(G) >= n^2` (`erdos_128_exact_50_edge_dense`, also stated in contrapositive
+    `¬ G.CliqueFree 3` form). The full Erdős-Rousseau constant 1/50 for triangle-free
+    graphs across intermediate edge densities `n^2 / 12 < e(G) < n^2 / 5` remains open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -84,12 +94,16 @@ automation:
 fidelity:
   divergences: none
 review:
-  status: agent-reviewed
+  status: self-assessed
   reviewers: []
   notes: >-
-    Every dual SOS block, subset cut, triangular/tetrahedral polar-blossom Bernstein inequality,
-    folded S_7 coset table, and 107-orbit integer slack is kernel-checked in Lean 4 via `decide`
-    with zero `sorry` and zero `native_decide`.
+    Self-assessed prior to submission (with agent-assisted checks under the author's
+    direction): verified character-for-character statement fidelity of
+    `Erdos128.erdos_128_constant_40` against `FormalConjectures/ErdosProblems/128.lean`
+    and standard Mathlib `SimpleGraph` definitions, audited all 61 Lean modules for
+    standard axioms (`[propext, Classical.choice, Quot.sound]`) and absence of `sorry`,
+    `native_decide`, or unsafe extensions, and cross-checked the finite-n algebraic
+    identities and rational bounds via `paper/verify_erdos_128.py` (`DISCREPANCIES = 0`).
 alignment:
   namespace: Erdos128
   statements:
